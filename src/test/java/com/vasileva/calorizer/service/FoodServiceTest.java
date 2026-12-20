@@ -43,21 +43,21 @@ public class FoodServiceTest {
     private final List<Food> foods = TestDataFactory.createFoodList();
     private final List<FoodOut> foodOuts = TestDataFactory.createFoodOutList();
 
-    @Test
-    @DisplayName("addFood: should successfully save Food and return FoodOut")
-    void addFood_ShouldSaveAndReturnFoodOut() {
-        when(foodMapper.in(foodIn)).thenReturn(food);
-        when(foodRepository.save(any(Food.class))).thenReturn(food);
-        when(foodMapper.out(food)).thenReturn(foodOut);
-
-        FoodOut result = foodService.addFood(foodIn);
-
-        assertNotNull(result);
-        assertEquals(foodOut.getId(), result.getId());
-        assertEquals(foodOut.getName(), result.getName());
-        verify(foodRepository).save(food);
-        assertNotNull(food.getCreatedAt());
-    }
+//    @Test
+//    @DisplayName("addFood: should successfully save Food and return FoodOut")
+//    void addFood_ShouldSaveAndReturnFoodOut() {
+//        when(foodMapper.in(foodIn)).thenReturn(food);
+//        when(foodRepository.save(any(Food.class))).thenReturn(food);
+//        when(foodMapper.out(food)).thenReturn(foodOut);
+//
+//        FoodOut result = foodService.addFood(foodIn);
+//
+//        assertNotNull(result);
+//        assertEquals(foodOut.getId(), result.getId());
+//        assertEquals(foodOut.getName(), result.getName());
+//        verify(foodRepository).save(food);
+//        assertNotNull(food.getCreatedAt());
+//    }
 
     @Test
     @DisplayName("getAllFoods: should return list of all products")

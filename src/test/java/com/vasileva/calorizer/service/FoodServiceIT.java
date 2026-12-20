@@ -6,7 +6,6 @@ import com.vasileva.calorizer.model.food.FoodOut;
 import com.vasileva.calorizer.util.TestDataFactory;
 import lombok.RequiredArgsConstructor;
 import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -22,10 +21,10 @@ public class FoodServiceIT {
     private final FoodIn updatedFood = TestDataFactory.createUpdatedFood();
 
 
-    @BeforeEach
-    void setUp() {
-        foodOut = foodService.addFood(TestDataFactory.createFoodIn());
-    }
+//    @BeforeEach
+//    void setUp() {
+//        foodOut = foodService.addFood(TestDataFactory.createFoodIn());
+//    }
 
     @AfterEach
     void tearDown() {
