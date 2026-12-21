@@ -6,5 +6,9 @@ public record UserProfileOut(String name,
                              Gender gender,
                              BigDecimal weight,
                              Integer height,
-                             Integer age) {
+                             Integer age,
+                             Integer dailyCalories,
+                             Integer dailyProteins,
+                             Integer dailyFats,
+                             Integer dailyCarbohydrates) {
 }
