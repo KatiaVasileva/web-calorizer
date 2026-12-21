@@ -76,11 +76,8 @@
             <column name="updated_at" type="timestamp"/>
         </createTable>
     </changeSet>
-<!--    <changeSet id="1781353950602-6" author="katiavasileva">-->
-<!--        <addForeignKeyConstraint baseColumnNames="user_id" baseTableName="food"-->
-<!--                                 constraintName="fkonuv85jhrw21c6y3c9cg0ep6o" onDelete="NO ACTION"-->
-<!--                                 referencedColumnNames="id" referencedTableName="users"/>-->
-<!--    </changeSet>-->
 
-
+    <include
+            file="/db/changelog/migrations/add-profile-daily-limits.xml"
+    />
 </databaseChangeLog>
