@@ -8,6 +8,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.server.ResponseStatusException;
 
 @RestControllerAdvice
 @AllArgsConstructor
@@ -33,6 +34,12 @@ public class GlobalExceptionHandler {
     @ExceptionHandler({FoodExistsException.class})
     public ErrorResponse handleFoodExistsException(FoodExistsException e) {
         logger.error("Food exists exception: {}", e.getMessage());
+        return new ErrorResponse("Bad Request", e.getMessage());
+    }
+
+    @ExceptionHandler({ResponseStatusException.class})
+    public ErrorResponse handleResponseStatusException(ResponseStatusException e) {
+        logger.error("Response status exception: {}", e.getMessage());
         return new ErrorResponse("Bad Request", e.getMessage());
     }
 }

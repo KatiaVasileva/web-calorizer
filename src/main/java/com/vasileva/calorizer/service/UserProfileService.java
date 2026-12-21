@@ -1,5 +1,6 @@
 package com.vasileva.calorizer.service;
 
+import com.vasileva.calorizer.dto.DailyLimitRequest;
 import com.vasileva.calorizer.exception.UserProfileNotFoundException;
 import com.vasileva.calorizer.mapper.UserProfileMapper;
 import com.vasileva.calorizer.model.user.UserProfile;
@@ -7,8 +8,10 @@ import com.vasileva.calorizer.model.user.UserProfileOut;
 import com.vasileva.calorizer.model.user.UserProfileUpdateIn;
 import com.vasileva.calorizer.repository.UserProfileRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 
 @Service
 @RequiredArgsConstructor
@@ -26,9 +29,6 @@ public class UserProfileService {
     @Transactional
     public UserProfileOut updateUserProfile(String username, UserProfileUpdateIn request) {
         UserProfile userProfile = findProfile(username);
-
-        System.out.println(username);
-        System.out.println(request);
 
         if (request.getGender() != null) {
             userProfile.setGender(request.getGender());
@@ -53,5 +53,29 @@ public class UserProfileService {
         return userProfileRepository.findByUser_Name(username).orElseThrow(
                 () -> new UserProfileNotFoundException(String.format(
                 "User profile with name=%s not found", username)));
+    }
+
+    @Transactional
+    public void saveLimits(String username, DailyLimitRequest request) {
+        long energy = 4L * request.proteins()
+                + 9L * request.fats()
+                + 4L * request.carbohydrates();
+
+        if (Math.abs(energy - request.calories()) > 9) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Calories do not match nutrients"
+            );
+        }
+
+        UserProfile profile = userProfileRepository
+                .findByUser_Name(username)
+                .orElseThrow(() -> new UserProfileNotFoundException(String.format(
+                                "User profile with name=%s not found", username)));
+
+        profile.setDailyCalories(request.calories());
+        profile.setDailyProteins(request.proteins());
+        profile.setDailyFats(request.fats());
+        profile.setDailyCarbohydrates(request.carbohydrates());
     }
 }

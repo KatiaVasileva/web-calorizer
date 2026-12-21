@@ -46,6 +46,18 @@ public class UserProfile {
     @ToString.Exclude
     List<Food> foods;
 
+    @Column(name = "daily_calories")
+    Integer dailyCalories;
+
+    @Column(name = "daily_proteins")
+    Integer dailyProteins;
+
+    @Column(name = "daily_fats")
+    Integer dailyFats;
+
+    @Column(name = "daily_carbohydrates")
+    Integer dailyCarbohydrates;
+
     @CreationTimestamp
     @Column(name = "created_at")
     LocalDateTime createdAt;
