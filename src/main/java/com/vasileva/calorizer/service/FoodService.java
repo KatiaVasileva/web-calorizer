@@ -1,7 +1,7 @@
 package com.vasileva.calorizer.service;
 
-import com.vasileva.calorizer.exception.FoodExistsException;
-import com.vasileva.calorizer.exception.FoodNotFoundException;
+import com.vasileva.calorizer.exception.ItemExistsException;
+import com.vasileva.calorizer.exception.ItemNotFoundException;
 import com.vasileva.calorizer.exception.UserProfileNotFoundException;
 import com.vasileva.calorizer.mapper.FoodMapper;
 import com.vasileva.calorizer.model.food.Food;
@@ -10,10 +10,10 @@ import com.vasileva.calorizer.model.food.FoodOut;
 import com.vasileva.calorizer.model.user.UserProfile;
 import com.vasileva.calorizer.repository.FoodRepository;
 import com.vasileva.calorizer.repository.UserProfileRepository;
+import com.vasileva.calorizer.util.ServiceHelper;
 import io.micrometer.core.instrument.MeterRegistry;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
@@ -22,7 +22,6 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Objects;
-import java.util.Set;
 import java.util.stream.Collectors;
 
 @Service
@@ -34,18 +33,6 @@ public class FoodService {
     public final UserProfileRepository userProfileRepository;
     public final FoodMapper foodMapper;
     private final MeterRegistry meterRegistry;
-
-    private static final Set<String> ALLOWED_SORT_FIELDS = Set.of(
-            "name",
-            "brand",
-            "foodCategory",
-            "calories",
-            "proteins",
-            "fats",
-            "carbohydrates",
-            "createdAt",
-            "isFavorite"
-    );
 
     @Transactional
     public FoodOut addFood(FoodIn input, String username) {
@@ -85,43 +72,14 @@ public class FoodService {
 
     @Transactional(readOnly = true)
     public Page<FoodOut> getAllSortedByFieldWithPagination(String field, Pageable pageable) {
-        if(!ALLOWED_SORT_FIELDS.contains(field)) {
-            throw new IllegalArgumentException(
-                    "Недопустимое поле для сортировки: " + field
-            );
-        }
-
-        Sort.Direction direction = Objects.equals(field, "isFavorite")
-                || Objects.equals(field, "createdAt")
-                ? Sort.Direction.DESC
-                : Sort.Direction.ASC;
-
-        Pageable sortedPageable = PageRequest.of(
-                pageable.getPageNumber(),
-                pageable.getPageSize(),
-                Sort.by(direction, field));
-
+        Pageable sortedPageable = ServiceHelper.sortByFieldWithPagination(field, pageable);
         return foodRepository.findAll(sortedPageable)
                 .map(foodMapper::out);
     }
 
     @Transactional(readOnly = true)
     public Page<FoodOut> getAllSortedByFieldWithPaginationAndSearch(String search, String field, Pageable pageable) {
-        if(!ALLOWED_SORT_FIELDS.contains(field)) {
-            throw new IllegalArgumentException(
-                    "Недопустимое поле для сортировки: " + field
-            );
-        }
-
-        Sort.Direction direction = Objects.equals(field, "isFavorite")
-                || Objects.equals(field, "createdAt")
-                ? Sort.Direction.DESC
-                : Sort.Direction.ASC;
-
-        Pageable sortedPageable = PageRequest.of(
-                pageable.getPageNumber(),
-                pageable.getPageSize(),
-                Sort.by(direction, field));
+        Pageable sortedPageable = ServiceHelper.sortByFieldWithPagination(field, pageable);
 
         Page<Food> foods;
 
@@ -133,25 +91,24 @@ public class FoodService {
                     sortedPageable
             );
         }
-
         return foods.map(foodMapper::out);
     }
 
     public FoodOut getFoodById(Long id) {
         return foodRepository.findById(id).map(foodMapper::out)
-                .orElseThrow(() -> new FoodNotFoundException(String.format("Food with id=%d not found", id)));
+                .orElseThrow(() -> new ItemNotFoundException(String.format("Food with id=%d not found", id)));
     }
 
     @Transactional
     public FoodOut updateFood(FoodIn input, Long id) {
         Food updatedFood = foodRepository.findById(id)
-                .orElseThrow(() -> new FoodNotFoundException(String.format("Food with id=%d not found", id)));
+                .orElseThrow(() -> new ItemNotFoundException(String.format("Food with id=%d not found", id)));
         if (!updatedFood.getName().equals(input.getName())) {
 
             boolean exists = foodRepository.existsByName(input.getName());
 
             if (exists) {
-                throw new FoodExistsException(String.format("Food with name=%s already exists", input.getName()));
+                throw new ItemExistsException(String.format("Food with name=%s already exists", input.getName()));
             }
         }
 
@@ -162,7 +119,7 @@ public class FoodService {
     @Transactional
     public FoodOut toggleFavorite(Long id) {
         Food food = foodRepository.findById(id)
-                .orElseThrow(() -> new FoodNotFoundException(String.format("Food with id=%d not found", id)));
+                .orElseThrow(() -> new ItemNotFoundException(String.format("Food with id=%d not found", id)));
 
         food.setIsFavorite(!food.getIsFavorite());
         food.setUpdatedAt(LocalDateTime.now());

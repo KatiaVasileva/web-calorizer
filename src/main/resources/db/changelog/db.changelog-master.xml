@@ -80,4 +80,7 @@
     <include
             file="/db/changelog/migrations/add-profile-daily-limits.xml"
     />
+    <include
+            file="/db/changelog/migrations/create-wine-table.xml"
+    />
 </databaseChangeLog>

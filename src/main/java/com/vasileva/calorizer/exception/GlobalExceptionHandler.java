@@ -24,15 +24,15 @@ public class GlobalExceptionHandler {
         return new ErrorResponse("Not Found", e.getMessage());
     }
 
-    @ExceptionHandler(FoodNotFoundException.class)
+    @ExceptionHandler(ItemNotFoundException.class)
     @ResponseStatus(HttpStatus.NOT_FOUND)
-    public ErrorResponse handleFoodNotFoundException(FoodNotFoundException e) {
-        logger.error("Food not found exception: {}", e.getMessage());
+    public ErrorResponse handleFoodNotFoundException(ItemNotFoundException e) {
+        logger.error("Item not found exception: {}", e.getMessage());
         return new ErrorResponse("Not Found", e.getMessage());
     }
 
-    @ExceptionHandler({FoodExistsException.class})
-    public ErrorResponse handleFoodExistsException(FoodExistsException e) {
+    @ExceptionHandler({ItemExistsException.class})
+    public ErrorResponse handleFoodExistsException(ItemExistsException e) {
         logger.error("Food exists exception: {}", e.getMessage());
         return new ErrorResponse("Bad Request", e.getMessage());
     }

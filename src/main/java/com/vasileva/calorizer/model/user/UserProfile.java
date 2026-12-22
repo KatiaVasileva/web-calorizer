@@ -1,6 +1,7 @@
 package com.vasileva.calorizer.model.user;
 
 import com.vasileva.calorizer.model.food.Food;
+import com.vasileva.calorizer.model.wine.Wine;
 import jakarta.persistence.*;
 import lombok.*;
 import lombok.experimental.FieldDefaults;
@@ -45,6 +46,10 @@ public class UserProfile {
     @OneToMany(mappedBy = "userProfile", fetch = FetchType.LAZY)
     @ToString.Exclude
     List<Food> foods;
+
+    @OneToMany(mappedBy = "userProfile", fetch = FetchType.LAZY)
+    @ToString.Exclude
+    List<Wine> wineList;
 
     @Column(name = "daily_calories")
     Integer dailyCalories;

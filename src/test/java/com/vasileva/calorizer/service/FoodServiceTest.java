@@ -1,7 +1,7 @@
 package com.vasileva.calorizer.service;
 
-import com.vasileva.calorizer.exception.FoodExistsException;
-import com.vasileva.calorizer.exception.FoodNotFoundException;
+import com.vasileva.calorizer.exception.ItemExistsException;
+import com.vasileva.calorizer.exception.ItemNotFoundException;
 import com.vasileva.calorizer.mapper.FoodMapper;
 import com.vasileva.calorizer.model.food.Food;
 import com.vasileva.calorizer.model.food.FoodIn;
@@ -108,7 +108,7 @@ public class FoodServiceTest {
     void getFoodById_WithNonExistingId_ShouldThrowNotFoundException() {
         when(foodRepository.findById(NON_EXISTING_ID)).thenReturn(Optional.empty());
 
-        FoodNotFoundException exception = assertThrows(FoodNotFoundException.class,
+        ItemNotFoundException exception = assertThrows(ItemNotFoundException.class,
                 () -> foodService.getFoodById(NON_EXISTING_ID));
 
         assertEquals("Food with id=999 not found", exception.getMessage());
@@ -152,7 +152,7 @@ public class FoodServiceTest {
         when(foodRepository.findById(ID)).thenReturn(Optional.of(food));
         when(foodRepository.existsByName(updatedFoodIn.getName())).thenReturn(true);
 
-        FoodExistsException exception = assertThrows(FoodExistsException.class,
+        ItemExistsException exception = assertThrows(ItemExistsException.class,
                 () -> foodService.updateFood(updatedFoodIn, ID));
 
         assertEquals("Food with name=updatedName already exists", exception.getMessage());
@@ -166,7 +166,7 @@ public class FoodServiceTest {
 
         when(foodRepository.findById(NON_EXISTING_ID)).thenReturn(Optional.empty());
 
-        assertThrows(FoodNotFoundException.class, () -> foodService.updateFood(input, NON_EXISTING_ID));
+        assertThrows(ItemNotFoundException.class, () -> foodService.updateFood(input, NON_EXISTING_ID));
     }
 
     @Test

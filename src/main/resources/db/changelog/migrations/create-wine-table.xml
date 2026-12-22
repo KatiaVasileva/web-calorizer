@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                            http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="2026-12-22-create-wine-table" author="katiavasileva">
+        <createTable tableName="wine">
+            <column autoIncrement="true" name="id" type="BIGINT">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="wine_pkey"/>
+            </column>
+            <column name="user_profile_id" type="BIGINT">
+                <constraints foreignKeyName="fk_wine_user_profile"
+                             referencedTableName="user_profile"
+                             referencedColumnNames="id"/>
+            </column>
+            <column name="name" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="brand" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="description" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="grape" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="region" type="VARCHAR(255)"/>
+            <column name="country" type="VARCHAR(50)"/>
+            <column name="vintage_year" type="SMALLINT"/>
+            <column name="date_of_tasting" type="DATE"/>
+            <column name="date_of_bottling" type="DATE"/>
+            <column name="strength" type="NUMERIC(4,2)"/>
+            <column name="manufacturer" type="VARCHAR(255)"/>
+            <column name="image" type="BYTEA"/>
+            <column name="color" type="VARCHAR(100)"/>
+            <column name="aroma" type="VARCHAR(255)"/>
+            <column name="taste" type="VARCHAR(255)"/>
+            <column name="score" type="NUMERIC(3,2)"/>
+            <column name="comments" type="TEXT"/>
+            <column name="is_favorite"
+                    type="BOOLEAN"
+                    defaultValueBoolean="false">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_at" type="timestamp"/>
+            <column name="updated_at" type="timestamp"/>
+        </createTable>
+    </changeSet>
+
+</databaseChangeLog>
