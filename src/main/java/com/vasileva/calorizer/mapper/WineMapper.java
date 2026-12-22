@@ -17,6 +17,7 @@ public interface WineMapper {
     @Mapping(target = "updatedAt", ignore = true)
     @Mapping(target = "isFavorite", constant = "false")
     @Mapping(target = "userProfile", ignore = true)
+    @Mapping(source = "wineType", target = "wineType")
     Wine in(WineIn wineIn);
 
     @Mapping(target = "id", ignore = true)
@@ -24,5 +25,7 @@ public interface WineMapper {
     @Mapping(target = "updatedAt",
             expression = "java(java.time.LocalDateTime.now())"
     )
+    @Mapping(target = "userProfile", ignore = true)
+    @Mapping(target = "createdAt", ignore = true)
     void update(WineIn wineIn, @MappingTarget Wine wine);
 }

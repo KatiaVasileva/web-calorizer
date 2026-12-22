@@ -37,6 +37,9 @@ public class Wine {
     @Column(nullable = false)
     String brand;
 
+    @Column(name = "wine_type", nullable = false)
+    String wineType;
+
     @Column(nullable = false)
     String description;
 

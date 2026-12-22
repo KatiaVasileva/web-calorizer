@@ -9,7 +9,7 @@ import java.util.Set;
 
 public class ServiceHelper {
 
-    private static final Set<String> ALLOWED_SORT_FIELDS = Set.of(
+    public static final Set<String> ALLOWED_SORT_FIELDS = Set.of(
             "name",
             "brand",
             "grape",

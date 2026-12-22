@@ -19,11 +19,21 @@ public class WineController {
 
     private final WineService wineService;
 
+//    @GetMapping
+//    public Page<WineOut> getAllBySearch(@RequestParam(defaultValue = "") String search,
+//                                        @RequestParam(defaultValue = "createdAt") String field,
+//                                        @PageableDefault Pageable pageable) {
+//        return wineService.getAllSortedByFieldWithPaginationAndSearch(search, field, pageable);
+//    }
+
     @GetMapping
     public Page<WineOut> getAllBySearch(@RequestParam(defaultValue = "") String search,
                                         @RequestParam(defaultValue = "createdAt") String field,
-                                        @PageableDefault Pageable pageable) {
-        return wineService.getAllSortedByFieldWithPaginationAndSearch(search, field, pageable);
+                                        @PageableDefault Pageable pageable,
+                                        Authentication authentication
+    ) {
+        return wineService.getAllSortedByFieldWithPaginationAndSearch(search, field, pageable, authentication.getName()
+        );
     }
 
     @PostMapping
@@ -35,23 +45,25 @@ public class WineController {
 
     @PutMapping("/{id}")
     @ResponseStatus(HttpStatus.OK)
-    public WineOut updateWine(@RequestBody @Valid WineIn input, @PathVariable Long id) {
-        return wineService.updateWine(input, id);
+    public WineOut updateWine(@RequestBody @Valid WineIn input,
+                              @PathVariable Long id,
+                              Authentication authentication) {
+        return wineService.updateWine(input, id, authentication.getName());
     }
 
     @PatchMapping("/{id}/favorite")
-    public WineOut toggleFavorite(@PathVariable Long id) {
-        return wineService.toggleFavorite(id);
+    public WineOut toggleFavorite(@PathVariable Long id, Authentication authentication) {
+        return wineService.toggleFavorite(id, authentication.getName());
     }
 
     @GetMapping("/{id}")
-    public WineOut getWineById(@PathVariable Long id) {
-        return wineService.getWineById(id);
+    public WineOut getWineById(@PathVariable Long id, Authentication authentication) {
+        return wineService.getWineById(id, authentication.getName());
     }
 
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void deleteWineById(@PathVariable Long id) {
-        wineService.deleteWineById(id);
+    public void deleteWineById(@PathVariable Long id, Authentication authentication) {
+        wineService.deleteWineById(id, authentication.getName());
     }
 }

@@ -1,0 +1,2 @@
+INSERT INTO wine (user_profile_id, name, brand, wine_type, description, grape, region, country, vintage_year, date_of_tasting, date_of_bottling, strength, manufacturer, image, color, aroma, taste, score, comments, is_favorite, created_at, updated_at) VALUES (1, 'Cru Lermont Саперави', 'Фанагория', 'Красное', 'Красное сухое выдержанное с ЗНМП Сенной', 'Саперави', 'Краснодарский край', 'Россия', 2024, '2026-12-20', '2026-10-16', 14, 'ОАО АПФ Фанагория', null, 'Фиолетовый', 'Сливы, сухофрукты, свекла', 'Черные ягоды, бочка', 4.2, null, false, '2026-12-20', null);
+

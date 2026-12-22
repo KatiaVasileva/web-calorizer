@@ -21,6 +21,8 @@ public class WineOut {
 
     String brand;
 
+    String wineType;
+
     String description;
 
     String grape;

@@ -19,6 +19,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 
+import static com.vasileva.calorizer.util.ServiceHelper.ALLOWED_SORT_FIELDS;
+
 @Service
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
@@ -39,35 +41,32 @@ public class WineService {
     }
 
     @Transactional(readOnly = true)
-    public Page<WineOut> getAllSortedByFieldWithPaginationAndSearch(String search, String field, Pageable pageable) {
-        Pageable sortedPageable = ServiceHelper.sortByFieldWithPagination(field, pageable);
+    public Page<WineOut> getAllSortedByFieldWithPaginationAndSearch(
+            String search, String field, Pageable pageable, String username
+    ) {
+        String safeField = field != null && ALLOWED_SORT_FIELDS.contains(field)
+                ? field : "createdAt";
 
-        Page<Wine> wines;
+        Pageable sortedPageable = ServiceHelper.sortByFieldWithPagination(safeField, pageable);
 
-        if (search == null || search.isBlank()) {
-            wines = wineRepository.findAll(sortedPageable);
-        } else {
-            wines = wineRepository.findByNameContainingIgnoreCase(
-                    search.trim(),
-                    sortedPageable
-            );
-        }
+        Page<Wine> wines = (search == null || search.isBlank())
+                ? wineRepository.findAllByUserProfile_User_Name(username, sortedPageable)
+                : wineRepository.findByUserProfile_User_NameAndNameContainingIgnoreCase(
+                username, search.trim(), sortedPageable);
 
         return wines.map(wineMapper::out);
     }
 
-    public WineOut getWineById(Long id) {
-        return wineRepository.findById(id).map(wineMapper::out)
-                .orElseThrow(() -> new ItemNotFoundException(String.format("Wine with id=%d not found", id)));
+    public WineOut getWineById(Long id, String username) {
+        return wineMapper.out(findOwnedWine(id, username));
     }
 
     @Transactional
-    public WineOut updateWine(WineIn input, Long id) {
-        Wine updatedWine = wineRepository.findById(id)
-                .orElseThrow(() -> new ItemNotFoundException(String.format("Wine with id=%d not found", id)));
+    public WineOut updateWine(WineIn input, Long id, String username) {
+        Wine updatedWine = findOwnedWine(id, username);
         if (!updatedWine.getName().equals(input.getName())) {
 
-            boolean exists = wineRepository.existsByName(input.getName());
+            boolean exists = wineRepository.existsByUserProfile_User_NameAndName(username, input.getName());
 
             if (exists) {
                 throw new ItemExistsException(String.format("Wine with name=%s already exists", input.getName()));
@@ -79,19 +78,24 @@ public class WineService {
     }
 
     @Transactional
-    public WineOut toggleFavorite(Long id) {
-        Wine wine = wineRepository.findById(id)
-                .orElseThrow(() -> new ItemNotFoundException(String.format("Wine with id=%d not found", id)));
+    public WineOut toggleFavorite(Long id, String username) {
+        Wine wine = findOwnedWine(id, username);
 
-        wine.setIsFavorite(!wine.getIsFavorite());
+        wine.setIsFavorite(!Boolean.TRUE.equals(wine.getIsFavorite()));
         wine.setUpdatedAt(LocalDateTime.now());
 
         return wineMapper.out(wineRepository.save(wine));
     }
 
     @Transactional
-    public void deleteWineById(Long id) {
-        wineRepository.deleteById(id);
+    public void deleteWineById(Long id, String username) {
+        wineRepository.delete(findOwnedWine(id, username));
+    }
+
+    private Wine findOwnedWine(Long id, String username) {
+        return wineRepository.findByIdAndUserProfile_User_Name(id, username)
+                .orElseThrow(() -> new ItemNotFoundException(
+                        String.format("Wine with id=%d not found", id)));
     }
 
 }

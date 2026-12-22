@@ -1,5 +1,6 @@
 package com.vasileva.calorizer.model.wine;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.validation.constraints.*;
 import lombok.*;
 import lombok.experimental.FieldDefaults;
@@ -24,7 +25,12 @@ public class WineIn {
     @Size(max = 255)
     String brand;
 
-    @NotBlank(message = "Необходимо ввести бренд")
+    @NotBlank(message = "Необходимо указать тип вина")
+    @Size(max = 100)
+    @JsonProperty("wineType")
+    String wineType;
+
+    @NotBlank(message = "Необходимо ввести описание")
     @Size(max = 255)
     String description;
 
