@@ -18,6 +18,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Set;
+import java.util.TreeSet;
 
 import static com.vasileva.calorizer.util.ServiceHelper.ALLOWED_SORT_FIELDS;
 
@@ -41,18 +44,24 @@ public class WineService {
     }
 
     @Transactional(readOnly = true)
-    public Page<WineOut> getAllSortedByFieldWithPaginationAndSearch(
-            String search, String field, Pageable pageable, String username
-    ) {
+    public Page<WineOut> getAllSortedByFieldWithPaginationAndSearch(String search,
+                                                                    String brand,
+                                                                    String field,
+                                                                    Pageable pageable,
+                                                                    String username) {
         String safeField = field != null && ALLOWED_SORT_FIELDS.contains(field)
                 ? field : "createdAt";
 
         Pageable sortedPageable = ServiceHelper.sortByFieldWithPagination(safeField, pageable);
 
-        Page<Wine> wines = (search == null || search.isBlank())
-                ? wineRepository.findAllByUserProfile_User_Name(username, sortedPageable)
-                : wineRepository.findByUserProfile_User_NameAndNameContainingIgnoreCase(
-                username, search.trim(), sortedPageable);
+        String normalizedSearch = search == null ? "" : search.trim();
+        String normalizedBrand = brand == null ? "" : brand.trim();
+
+        Page<Wine> wines = wineRepository.findByFilters(
+                username,
+                normalizedSearch,
+                normalizedBrand,
+                sortedPageable);
 
         return wines.map(wineMapper::out);
     }
@@ -85,6 +94,18 @@ public class WineService {
         wine.setUpdatedAt(LocalDateTime.now());
 
         return wineMapper.out(wineRepository.save(wine));
+    }
+
+    @Transactional(readOnly = true)
+    public List<String> getBrands(String username) {
+        Set<String> brands =
+                new TreeSet<>(String.CASE_INSENSITIVE_ORDER);
+
+        brands.addAll(
+                wineRepository.findDistinctBrands(username)
+        );
+
+        return List.copyOf(brands);
     }
 
     @Transactional

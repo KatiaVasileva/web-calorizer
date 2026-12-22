@@ -12,6 +12,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+
 @RestController
 @RequestMapping("/api/v1/wines")
 @AllArgsConstructor
@@ -19,21 +21,20 @@ public class WineController {
 
     private final WineService wineService;
 
-//    @GetMapping
-//    public Page<WineOut> getAllBySearch(@RequestParam(defaultValue = "") String search,
-//                                        @RequestParam(defaultValue = "createdAt") String field,
-//                                        @PageableDefault Pageable pageable) {
-//        return wineService.getAllSortedByFieldWithPaginationAndSearch(search, field, pageable);
-//    }
-
     @GetMapping
     public Page<WineOut> getAllBySearch(@RequestParam(defaultValue = "") String search,
+                                        @RequestParam(defaultValue = "") String brand,
                                         @RequestParam(defaultValue = "createdAt") String field,
                                         @PageableDefault Pageable pageable,
                                         Authentication authentication
     ) {
-        return wineService.getAllSortedByFieldWithPaginationAndSearch(search, field, pageable, authentication.getName()
+        return wineService.getAllSortedByFieldWithPaginationAndSearch(search, brand, field, pageable, authentication.getName()
         );
+    }
+
+    @GetMapping("/brands")
+    public List<String> getBrands(Authentication authentication) {
+        return wineService.getBrands(authentication.getName());
     }
 
     @PostMapping
