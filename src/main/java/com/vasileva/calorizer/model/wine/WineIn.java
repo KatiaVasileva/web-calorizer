@@ -61,6 +61,7 @@ public class WineIn {
     @Size(max = 255)
     String manufacturer;
 
+    @Size(max = 2 * 1024 * 1024, message = "Фотография не должна превышать 2 МБ")
     byte[] image;
 
     @Size(max = 100)
