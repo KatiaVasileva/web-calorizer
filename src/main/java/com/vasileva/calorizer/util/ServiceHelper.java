@@ -37,7 +37,7 @@ public class ServiceHelper {
         }
 
         Sort.Direction direction = Objects.equals(field, "isFavorite")
-                || Objects.equals(field, "createdAt")
+                || Objects.equals(field, "createdAt") || Objects.equals(field, "dateOfTasting")
                 ? Sort.Direction.DESC
                 : Sort.Direction.ASC;
 
