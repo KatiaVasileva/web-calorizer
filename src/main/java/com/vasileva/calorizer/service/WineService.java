@@ -8,6 +8,7 @@ import com.vasileva.calorizer.model.user.UserProfile;
 import com.vasileva.calorizer.model.wine.Wine;
 import com.vasileva.calorizer.model.wine.WineIn;
 import com.vasileva.calorizer.model.wine.WineOut;
+import com.vasileva.calorizer.model.wine.WineStatsRow;
 import com.vasileva.calorizer.repository.UserProfileRepository;
 import com.vasileva.calorizer.repository.WineRepository;
 import com.vasileva.calorizer.util.ServiceHelper;
@@ -106,6 +107,11 @@ public class WineService {
         );
 
         return List.copyOf(brands);
+    }
+
+    @Transactional(readOnly = true)
+    public List<WineStatsRow> getStatistics(String username) {
+        return wineRepository.findStatisticsByUsername(username);
     }
 
     @Transactional

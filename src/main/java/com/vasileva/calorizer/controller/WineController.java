@@ -2,6 +2,7 @@ package com.vasileva.calorizer.controller;
 
 import com.vasileva.calorizer.model.wine.WineIn;
 import com.vasileva.calorizer.model.wine.WineOut;
+import com.vasileva.calorizer.model.wine.WineStatsRow;
 import com.vasileva.calorizer.service.WineService;
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
@@ -60,6 +61,11 @@ public class WineController {
     @GetMapping("/{id}")
     public WineOut getWineById(@PathVariable Long id, Authentication authentication) {
         return wineService.getWineById(id, authentication.getName());
+    }
+
+    @GetMapping("/statistics")
+    public List<WineStatsRow> getStatistics(Authentication authentication) {
+        return wineService.getStatistics(authentication.getName());
     }
 
     @DeleteMapping("/{id}")

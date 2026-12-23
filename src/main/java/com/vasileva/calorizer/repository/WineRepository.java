@@ -1,6 +1,7 @@
 package com.vasileva.calorizer.repository;
 
 import com.vasileva.calorizer.model.wine.Wine;
+import com.vasileva.calorizer.model.wine.WineStatsRow;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -47,5 +48,25 @@ public interface WineRepository extends JpaRepository<Wine, Long> {
             @Param("search") String search,
             @Param("brand") String brand,
             Pageable pageable
+    );
+
+    @Query("""
+        SELECT new com.vasileva.calorizer.model.wine.WineStatsRow(
+            w.id,
+            w.name,
+            w.brand,
+            w.wineType,
+            w.country,
+            w.region,
+            w.grape,
+            w.dateOfTasting,
+            w.score,
+            w.isFavorite
+        )
+        FROM Wine w
+        WHERE w.userProfile.user.name = :username
+        """)
+    List<WineStatsRow> findStatisticsByUsername(
+            @Param("username") String username
     );
 }
